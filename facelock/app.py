@@ -169,9 +169,10 @@ class FaceLockApp:
         self.authenticate("Quit FaceLock", "Confirm it's you to turn off protection",
                           lambda ok: ok and self.shutdown(), icon=None)
 
-    def shutdown(self, restart_args=None):
+    def shutdown(self, restart_args=None, record=True):
         config.QUIT_FLAG.touch()
-        config.log_event("system", "FaceLock was turned off")
+        if record:
+            config.log_event("system", "FaceLock was turned off")
         self.applocker.stop()
         self.presence.stop()
         if self.hotkey:
@@ -417,9 +418,11 @@ class FaceLockApp:
     def reset_everything(self):
         self.engine.delete_templates()
         config.clear_events()
+        config.delete_intruder_photos()
         config.set_start_with_windows(False)
         config.CONFIG_PATH.unlink(missing_ok=True)
-        self.shutdown(restart_args=[])
+        config.clear_log()
+        self.shutdown(restart_args=[], record=False)  # recording it would start a new history file
 
 
 def main(argv=None):
@@ -430,7 +433,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     config.APP_DIR.mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(filename=config.APP_DIR / "facelock.log", level=logging.INFO,
+    logging.basicConfig(filename=config.LOG_PATH, level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     qapp = QApplication(sys.argv)
