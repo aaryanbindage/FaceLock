@@ -47,7 +47,7 @@ The first launch walks you through setup: scan your face, choose a backup PIN, p
 - Low-light boost for dark rooms.
 - The camera stays warm for a few seconds between prompts, so back-to-back unlocks are instant.
 
-**Privacy:** only 128-number face templates are stored (no photos), encrypted with Windows DPAPI in `%APPDATA%\FaceLock`. Everything runs offline.
+**Privacy:** everything runs offline and nothing leaves your PC. Your own face is stored only as 128-number templates, not photos, encrypted with Windows DPAPI in `%APPDATA%\FaceLock`. Separately, **Intruder photos** (on by default) saves an unencrypted photo in the same folder when an unrecognized face tries to unlock; you can turn it off under Security. See the [privacy policy](PRIVACY.md).
 
 ## Command line
 `FaceLock.exe --lock` starts FaceLock and locks immediately.
