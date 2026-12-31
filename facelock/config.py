@@ -19,6 +19,7 @@ FACES_PATH = APP_DIR / "faces.bin"
 LOCK_MARKER = APP_DIR / "locked.flag"
 INTRUDER_DIR = APP_DIR / "intruders"
 HISTORY_PATH = APP_DIR / "history.jsonl"
+LOG_PATH = APP_DIR / "facelock.log"
 QUIT_FLAG = APP_DIR / "quit.flag"
 WATCHDOG_PID = APP_DIR / "watchdog.pid"
 
@@ -143,6 +144,25 @@ def read_events(limit=300):
 def clear_events():
     with _history_lock:
         HISTORY_PATH.unlink(missing_ok=True)
+
+
+def delete_intruder_photos():
+    """Delete every saved intruder photo. Returns how many could not be deleted."""
+    failed = 0
+    for photo in INTRUDER_DIR.glob("intruder_*.jpg"):
+        try:
+            photo.unlink(missing_ok=True)
+        except OSError:  # e.g. open in another program
+            failed += 1
+    return failed
+
+
+def clear_log():
+    """Empty the diagnostic log. It is open while FaceLock runs, so Windows won't let us delete it."""
+    try:
+        os.truncate(LOG_PATH, 0)
+    except OSError:
+        pass
 
 
 # --- DPAPI: face templates are encrypted to the current Windows user ------

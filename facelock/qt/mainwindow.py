@@ -451,7 +451,7 @@ class MainWindow(QMainWindow):
                               "read them. Nothing is uploaded anywhere.")
         d.add(SettingRow("folder", "Data folder", str(config.APP_DIR),
                          button("Open", slot=lambda: self._open(config.APP_DIR))))
-        d.add(SettingRow("delete", "Reset FaceLock", "Delete face data, PIN, locked apps and history",
+        d.add(SettingRow("delete", "Reset FaceLock", "Delete face data, PIN, settings, history and intruder photos",
                          button("Reset", danger=True, slot=self._reset), color=theme.RED))
         lay.addWidget(d)
         lay.addWidget(label("No app can block Ctrl+Alt+Del. For the strongest protection, run FaceLock as "
@@ -495,17 +495,33 @@ class MainWindow(QMainWindow):
         dlg.exec()
 
     def _reset(self):
-        if QMessageBox.question(self, "Reset FaceLock", "Delete your face data, PIN, locked apps and history? "
-                                                         "FaceLock will restart setup.") != QMessageBox.Yes:
+        if QMessageBox.question(self, "Reset FaceLock", "Delete your face data, PIN, settings, history and intruder "
+                                                         "photos? FaceLock will restart setup.") != QMessageBox.Yes:
             return
+        self._delete_photos()
         self.app.reset_everything()
+
+    def _delete_photos(self):
+        failed = config.delete_intruder_photos()
+        if failed:
+            QMessageBox.warning(self, "FaceLock", f"{failed} intruder photo(s) couldn't be deleted, probably because "
+                                                  f"they're open in another app. Delete them from "
+                                                  f"{config.INTRUDER_DIR}.")
+
+    def _clear_history(self):
+        if QMessageBox.question(self, "Clear history", "Delete the activity history and all intruder "
+                                                       "photos?") != QMessageBox.Yes:
+            return
+        self._delete_photos()
+        config.clear_events()
+        self.refresh()
 
     # --- Activity ------------------------------------------------------------------------------
     def _page_activity(self, lay):
         head = QHBoxLayout()
         head.addWidget(label("Activity", "H1"))
         head.addStretch()
-        head.addWidget(button("Clear history", slot=lambda: (config.clear_events(), self.refresh())))
+        head.addWidget(button("Clear history", slot=self._clear_history))
         lay.addLayout(head)
         events = config.read_events(200)
         c = Card()

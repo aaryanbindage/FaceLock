@@ -44,10 +44,10 @@ Downloading or updating FaceLock happens outside the app, through GitHub or Wind
 Your controls:
 
 - **Turn off intruder photos:** Security > *Take a photo of unknown faces*.
-- **Delete intruder photos:** use *Open folder* in the same place and delete the files. *Clear history* and *Reset FaceLock* do **not** delete them.
+- **Delete intruder photos:** use *Open folder* in the same place and delete the files. From version 2.0.2, *Clear history* and *Reset FaceLock* also delete them; in 2.0.1 and earlier they do **not**.
 - **Delete your face data:** Face ID > *Delete face data*.
-- **Clear the activity history:** Activity > *Clear history*.
-- **Reset FaceLock:** deletes face data, PIN, settings and history. The intruder photos and diagnostic log remain.
+- **Clear the activity history:** Activity > *Clear history*. From version 2.0.2 this also deletes the intruder photos.
+- **Reset FaceLock:** deletes face data, PIN, settings and history. From version 2.0.2 it also deletes the intruder photos and empties the diagnostic log; in 2.0.1 and earlier, both remain.
 - **Delete everything:** uninstall FaceLock from Windows Settings and answer *Yes* when asked whether to delete your data. A **silent uninstall, which is what Windows Package Manager may run, does not ask and keeps the data**. In that case, delete the `%APPDATA%\FaceLock` folder yourself.
 
 ## Security
